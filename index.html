@@ -24,6 +24,12 @@
 .orderhint{color:var(--muted);font-size:12px;margin:12px 0 0}
 @media(max-width:560px){.orderform{grid-template-columns:1fr}.orderform .full{grid-column:auto}}
 
+
+.filepick{border:1px dashed #e7bd7280;background:#0d131e;border-radius:14px;padding:16px}
+.filepick input{padding:10px;background:transparent;border:0}
+.filelist{margin:8px 0 0;padding:0 20px 0 0;color:var(--muted);font-size:12px}
+.filehint{font-size:12px;color:var(--muted);margin:7px 0 0}
+
 </style>
 </head>
 <body>
@@ -92,6 +98,16 @@
             <option>مشاوره و سایر خدمات دیجیتال</option>
           </select>
         </div>
+
+        <div class="full">
+          <label for="orderFiles">پیوست فایل‌های سفارش (اختیاری)</label>
+          <div class="filepick">
+            <input id="orderFiles" name="orderFiles" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.zip,.rar,.mp4">
+            <p class="filehint">فایل PDF، Word، پاورپوینت، عکس، ویدئو یا فایل فشرده را انتخاب کنید.</p>
+            <ul class="filelist" id="fileList"><li>هنوز فایلی انتخاب نشده است.</li></ul>
+          </div>
+          <p class="orderhint">نکته: واتساپ اجازه ارسال خودکار فایل از این فرم را نمی‌دهد. پس از بازشدن واتساپ، فایل‌های انتخاب‌شده را در گفت‌وگو به‌صورت دستی پیوست کنید.</p>
+        </div>
         <div class="full">
           <label for="orderDetails">توضیحات سفارش</label>
           <textarea id="orderDetails" name="orderDetails" required placeholder="لطفاً موضوع، جزئیات، تعداد صفحات یا مدت ویدئو، مهلت تحویل و هر توضیح مهم دیگری را بنویسید."></textarea>
@@ -124,24 +140,47 @@
 <a class="floatwa" href="https://wa.me/989396996794?text=سلام، برای ثبت سفارش پیام می‌دهم." aria-label="ارتباط در واتساپ">☏ سفارش در واتساپ</a>
 
 <script>
+
+const orderFilesInput = document.getElementById('orderFiles');
+const fileList = document.getElementById('fileList');
+if (orderFilesInput && fileList) {
+  orderFilesInput.addEventListener('change', function() {
+    const files = Array.from(this.files || []);
+    fileList.innerHTML = '';
+    if (!files.length) {
+      fileList.innerHTML = '<li>هنوز فایلی انتخاب نشده است.</li>';
+      return;
+    }
+    files.forEach(function(file) {
+      const item = document.createElement('li');
+      item.textContent = file.name + ' (' + Math.max(1, Math.round(file.size / 1024)) + ' کیلوبایت)';
+      fileList.appendChild(item);
+    });
+  });
+}
 document.getElementById('orderForm').addEventListener('submit', function(event) {
   event.preventDefault();
   const name = document.getElementById('customerName').value.trim() || 'ثبت نشده';
   const phone = document.getElementById('customerPhone').value.trim() || 'ثبت نشده';
   const service = document.getElementById('serviceType').value;
   const details = document.getElementById('orderDetails').value.trim();
+  const files = Array.from((orderFilesInput && orderFilesInput.files) || []);
   if (!service || !details) {
     alert('لطفاً نوع خدمت و توضیحات سفارش را وارد کنید.');
     return;
   }
+  const fileNames = files.length ? files.map(function(file) { return file.name; }).join('، ') : 'فعلاً فایلی انتخاب نشده است';
   const message = 'سلام، برای ثبت سفارش در کافینت حسن‌پور پیام می‌دهم.\n\n' +
     'نام: ' + name + '\n' +
     'شماره تماس: ' + phone + '\n' +
     'نوع خدمت: ' + service + '\n' +
-    'توضیحات سفارش: ' + details;
+    'توضیحات سفارش: ' + details + '\n' +
+    'فایل‌های انتخاب‌شده: ' + fileNames + '\n\n' +
+    (files.length ? 'فایل‌های انتخاب‌شده را نیز در همین گفت‌وگو به‌صورت دستی پیوست می‌کنم.' : '');
   const url = 'https://wa.me/989396996794?text=' + encodeURIComponent(message);
   window.open(url, '_blank', 'noopener');
 });
+
 </script>
 
 </body></html>
